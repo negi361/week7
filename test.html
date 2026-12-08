@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TODOリスト</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <!-- 画面の一番上に固定表示する確認バー -->
+    <div id="confirmBar" class="hidden fixed top-0 left-0 right-0 bg-red-600 text-white px-4 py-3 shadow z-50">
+        <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+            <span id="confirmMessage" class="text-sm font-bold">本当に削除しますか？</span>
+            <div class="flex gap-2 shrink-0">
+                <button id="yesBtn" class="bg-white text-red-600 font-bold text-sm px-3 py-1 rounded hover:bg-gray-100">
+                    はい
+                </button>
+                <button id="noBtn" class="border border-white text-white text-sm px-3 py-1 rounded hover:bg-red-700">
+                    いいえ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-8 w-full max-w-md">
+        <h1 class="text-2xl font-bold mb-4">
+            TODOリスト
+        </h1>
+
+        <div class="flex gap-2 mb-4">
+            <input id="todoInput" type="text" placeholder="タスクを入力..."
+            class="flex-1 border border-gray-300 rounded p-2">
+
+            <button id="addBtn"
+            class="bg-blue-600 text-white font-bold px-4 py-2 rounded hover:bg-blue-700 transition">
+            追加
+            </button>
+        </div>
+
+        <ul id="todoList" class="space-y-2">
+        </ul>
+    </div>
+
+    <script>
+        const addButton = document.querySelector("#addBtn");
+        const todoInput = document.querySelector("#todoInput");
+        const todoList = document.querySelector("#todoList");
+
+        const confirmBar = document.querySelector("#confirmBar");
+        const confirmMessage = document.querySelector("#confirmMessage");
+        const yesBtn = document.querySelector("#yesBtn");
+        const noBtn = document.querySelector("#noBtn");
+
+        // 削除待ちの li 要素を一時保存する変数
+        let targetItem = null;
+
+        addButton.addEventListener("click", () => {
+            const text = todoInput.value.trim();
+
+            if (text === "") {
+                return;
+            }
+
+            const item = document.createElement("li");
+            item.className = "flex items-center justify-between bg-gray-50 rounded px-3 py-2 gap-2";
+
+            const span = document.createElement("span");
+            span.textContent = text;
+            span.className = "flex-1 break-all";
+
+            // ボタンをまとめるグループ
+            const btnGroup = document.createElement("div");
+            btnGroup.className = "flex gap-2 shrink-0";
+
+            const doneBtn = document.createElement("button");
+            doneBtn.textContent = "完了";
+            doneBtn.className = "text-sm text-gray-500 hover:text-blue-600";
+
+            doneBtn.addEventListener("click", () => {
+                span.classList.toggle("line-through");
+                span.classList.toggle("text-gray-400");
+            });
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.textContent = "削除";
+            deleteBtn.className = "text-sm text-gray-500 hover:text-red-500";
+
+            deleteBtn.addEventListener("click", () => {
+                targetItem = item;
+                confirmMessage.textContent = `「${text}」を本当に削除しますか？`;
+                confirmBar.classList.remove("hidden");
+            });
+
+            btnGroup.appendChild(doneBtn);
+            btnGroup.appendChild(deleteBtn);
+
+            item.appendChild(span);
+            item.appendChild(btnGroup);
+            todoList.appendChild(item);
+
+            todoInput.value = "";
+        });
+
+        yesBtn.addEventListener("click", () => {
+            if (targetItem) {
+                targetItem.remove();
+                targetItem = null;
+            }
+            confirmBar.classList.add("hidden");
+        });
+
+        noBtn.addEventListener("click", () => {
+            targetItem = null;
+            confirmBar.classList.add("hidden");
+        });
+    </script>
+</body>
+</html>
